@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
-import { View, TextInput, StyleSheet, Text, Dimensions, Keyboard } from 'react-native';
-import * as ScreenOrientation from 'expo-screen-orientation';
+import { View, TextInput, StyleSheet, Text, Dimensions, Keyboard, Pressable } from 'react-native';
 
 // Variables that store the width and height of the user's screen
 const screenWidth = Math.round(Dimensions.get('window').width);
@@ -11,7 +10,7 @@ class InputSolve extends Component {
     // Constructor for the InputSolve class that sets initial variables
     constructor(props) {
         super(props);
-        this.state = {};
+        this.state = { focusedCell: null };
 
         // Sets the initial state for all 81 boxes to be blank
         for (let i = 0; i < 81; i++) {
@@ -25,16 +24,6 @@ class InputSolve extends Component {
         this.redoArray = [];
     }
 
-    // Defines the background color of the navigation header
-    static navigationOptions = {
-        headerStyle: { backgroundColor: '#226897' },
-    };
-
-    // Locks the screen orientation when the page loads
-    async componentDidMount() {
-        ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-    }
-
     /**
     * Handles focused cell
     * @param {number} propertyName  Stores the number of which which cell was selected
@@ -43,23 +32,8 @@ class InputSolve extends Component {
         // Disables use of built-in keyboard
         Keyboard.dismiss();
 
-        // Changes styling of cell if the user is selected on a certain cell
-        if (this.focusedItem != null) {
-            this['item-' + this.focusedItem].setNativeProps({
-                style: {
-                    borderWidth: 0
-                }
-            });
-        }
-        const gridItem = propertyName;
-        this.focusedItem = gridItem;
-        this['item-' + this.focusedItem].setNativeProps({
-            style: {
-                borderWidth: 2,
-                borderRadius: 2,
-                borderColor: '#FFFFFF'
-            }
-        });
+        this.focusedItem = propertyName;
+        this.setState({ focusedCell: propertyName });
     }
 
     /**
@@ -81,9 +55,13 @@ class InputSolve extends Component {
     }
 
     recordEdit = () => {
-        this.history.push({ ...this.state });
+        const grid = {};
+        for (let index = 0; index < 81; index++) grid[index] = this.state[index];
+        this.history.push(grid);
         this.redoArray = [];
     }
+
+    getGridValues = () => Array.from({ length: 81 }, (_, index) => this.state[index] || '');
 
     /**
     * Handles "Undo" button functionality
@@ -115,9 +93,9 @@ class InputSolve extends Component {
     */
     handleChange = (propertyName, event) => {
         const gridItem = propertyName;
-        const value = event.nativeEvent.text;
-        if (this.state[gridItem] !== value) this.recordEdit();
-        this.setState({ [`${gridItem}`]: value });
+        const sanitizedValue = event.replace(/[^1-9]/g, '').slice(0, 1);
+        if (this.state[gridItem] !== sanitizedValue) this.recordEdit();
+        this.setState({ [`${gridItem}`]: sanitizedValue });
     }
 
     /**
@@ -125,17 +103,10 @@ class InputSolve extends Component {
     */
     handleClear = () => {
 
-        this.recordEdit();
-
-        // Loops through all 81 cells and clears all of them
-        for (var i = 0; i < 81; i++) {
-            this.setState({ [`${i}`]: '' });
-            this['item-' + i].setNativeProps({
-                style: {
-                    color: '#bbe1fa',
-                }
-            });
-        }
+        if (this.getGridValues().some(Boolean)) this.recordEdit();
+        const clearedGrid = {};
+        for (let index = 0; index < 81; index++) clearedGrid[index] = '';
+        this.setState(clearedGrid);
 
     }
 
@@ -150,11 +121,6 @@ class InputSolve extends Component {
 
             // Sets the state of the cell to be blank
             this.setState({ [`${this.focusedItem}`]: '' });
-            this['item-' + this.focusedItem].setNativeProps({
-                style: {
-                    color: '#bbe1fa',
-                }
-            });
         }
     }
 
@@ -176,13 +142,15 @@ class InputSolve extends Component {
             }
             grid.push(<TextInput
                 key={i}
-                name={(i).toString()}
                 value={this.state[i]}
-                onChange={this.handleChange.bind(this, (i).toString())}
+                onChangeText={this.handleChange.bind(this, (i).toString())}
                 placeholder={""}
-                style={[componentStyles.input, { marginRight: extraMarginRight, marginBottom: extraMarginBottom }]}
+                style={[
+                    componentStyles.input,
+                    this.state.focusedCell === i.toString() && componentStyles.selectedInput,
+                    { marginRight: extraMarginRight, marginBottom: extraMarginBottom },
+                ]}
                 maxLength={1}
-                ref={(thisItem) => this[`item-${i}`] = thisItem}
                 onFocus={this.handleFocusedItem.bind(this, (i).toString())}
                 showSoftInputOnFocus={false}
                 selectTextOnFocus={false}
@@ -195,23 +163,21 @@ class InputSolve extends Component {
         for (let i = 1; i < 10; i++) {
             i = i.toString();
             numbers.push(
-                <TextInput
+                <Pressable
                     key={'num' + i}
-                    name={'num' + i}
-                    value={i}
+                    accessibilityLabel={`Enter ${i}`}
+                    accessibilityRole="button"
+                    onPress={() => this.handleFocusedNumber(i)}
                     style={componentStyles.numberInput}
-                    caretHidden={true}
-                    onFocus={this.handleFocusedNumber.bind(this, (i).toString())}
-                />
+                >
+                    <Text style={componentStyles.numberText}>{i}</Text>
+                </Pressable>
             );
         }
 
         // Defines what appears on the screen
         return (
             <View style={containerStyles.container}>
-
-                <View style={containerStyles.headerFiller}></View>
-
                 <View style={containerStyles.gridContainer}>
                     {grid}
                 </View>
@@ -222,41 +188,41 @@ class InputSolve extends Component {
 
                 <View style={containerStyles.allButtonsContainer}>
                     <View style={componentStyles.delClearButtonsContainer}>
-                        <View style={componentStyles.mainButtons}>
-                            <Text onPress={this.handleDelete} style={componentStyles.buttonText}>Delete</Text>
-                        </View>
+                        <Pressable accessibilityRole="button" onPress={this.handleDelete} style={componentStyles.mainButtons}>
+                            <Text style={componentStyles.buttonText}>Delete</Text>
+                        </Pressable>
 
-                        <View style={componentStyles.mainButtons}>
-                            <Text onPress={this.handleClear} style={componentStyles.buttonText}>
+                        <Pressable accessibilityRole="button" onPress={this.handleClear} style={componentStyles.mainButtons}>
+                            <Text style={componentStyles.buttonText}>
                                 Clear
                             </Text>
-                        </View>
+                        </Pressable>
                     </View>
 
                     <View style={componentStyles.undoRedoButtonsContainer}>
-                        <View style={componentStyles.mainButtons}>
-                            <Text onPress={this.handleUndo} style={componentStyles.buttonText}>
+                        <Pressable accessibilityRole="button" onPress={this.handleUndo} style={componentStyles.mainButtons}>
+                            <Text style={componentStyles.buttonText}>
                                 Undo
                             </Text>
-                        </View>
+                        </Pressable>
 
-                        <View style={componentStyles.mainButtons}>
-                            <Text onPress={this.handleRedo} style={componentStyles.buttonText}>
+                        <Pressable accessibilityRole="button" onPress={this.handleRedo} style={componentStyles.mainButtons}>
+                            <Text style={componentStyles.buttonText}>
                                 Redo
                             </Text>
-                        </View>
+                        </Pressable>
                     </View>
 
                     <View style={componentStyles.solveButtonContainer}>
-                        <View style={componentStyles.solveButton}>
-                            <Text onPress={() =>
-                                navigate('Solution', {
-                                    JSON_ListView_Clicked_Item: this.state,
-                                })
-                            } style={componentStyles.buttonText}>
+                        <Pressable
+                            accessibilityRole="button"
+                            onPress={() => navigate('Solution', { grid: this.getGridValues() })}
+                            style={componentStyles.solveButton}
+                        >
+                            <Text style={componentStyles.buttonText}>
                                 Solve
                             </Text>
-                        </View>
+                        </Pressable>
                     </View>
 
                 </View>
@@ -325,14 +291,23 @@ const componentStyles = StyleSheet.create({
         fontSize: 30,
         borderRadius: 2,
     },
+    selectedInput: {
+        borderColor: '#ffffff',
+        borderWidth: 2,
+    },
     numberInput: {
         width: itemWidth,
         height: itemHeight,
-        color: '#226897',
         backgroundColor: '#bbe1fa',
+        borderRadius: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        margin: '.4%',
+    },
+    numberText: {
+        color: '#226897',
         textAlign: 'center',
         fontSize: 30,
-        borderRadius: 2
     },
     delClearButtonsContainer: {
         flex: 8,
@@ -350,7 +325,7 @@ const componentStyles = StyleSheet.create({
         flex: 12,
         justifyContent: 'center',
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'center',
     },
     mainButtons: {
         flex: .5,
@@ -363,21 +338,22 @@ const componentStyles = StyleSheet.create({
         padding: '1%'
     },
     solveButton: {
-        flex: .3,
-        textAlign: 'center',
+        width: '60%',
+        minWidth: 160,
+        maxWidth: 300,
+        height: 54,
         backgroundColor: '#305a75',
-        justifyContent: 'flex-start',
-        margin: '3%',
-        padding: '2%',
-        width: '100%',
-        paddingLeft: '8%',
-        paddingRight: '8%',
+        justifyContent: 'center',
+        alignItems: 'center',
+        margin: 12,
+        borderRadius: 6,
     },
     buttonText: {
         fontSize: 25,
         textAlign: 'center',
         color: '#BBE1FA',
         width: '100%',
+        flexShrink: 0,
     }
 });
 

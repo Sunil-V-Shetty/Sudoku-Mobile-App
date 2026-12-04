@@ -1,65 +1,67 @@
-import React, { Component } from 'react';
-import { StyleSheet, View, Text, Linking } from 'react-native';
+import React from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-class About extends Component {
+const links = [
+  { label: 'GitHub profile', url: 'https://github.com/Sunil-V-Shetty' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sunil-shetty-166395284/' },
+];
 
-    // Defines the background color of the navigation header
-    static navigationOptions = {
-        headerStyle: { backgroundColor: '#226897' },
-    }; 
-
-    render() {
-
-        // Defines what appears on the screen
-        return(
-            <View style={styles.container}>
-                <Text style={styles.text}>
-                    Sudoku Solver was created by Sunil V to make entering and solving Sudoku puzzles straightforward.
-                </Text>
-                <Text style={styles.text}>
-                Enter a puzzle, check its clues, and solve it with a backtracking algorithm. Use the editing controls to correct entries, then read the instructions for help getting started.
-                </Text>
-                <Text 
-                style={styles.links}
-                onPress={() => Linking.openURL('https://github.com/Sunil-V-Shetty/Sudoku-Mobile-App')}>View the project on GitHub</Text>
-                <Text style={styles.text}>More from Sunil V</Text>
-                <Text
-                    style={styles.links}
-                    onPress={() => Linking.openURL('https://github.com/Sunil-V-Shetty')}>GitHub</Text>
-                    <Text
-                    style={styles.links}
-                    onPress={() => Linking.openURL('https://www.linkedin.com/in/sunil-shetty-166395284/')}>LinkedIn</Text>
-                <Text style={styles.text}>We encourage you to input a Sudoku and give the solver a try!</Text>
-            </View>
-        );
-    }
+export default function About() {
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.heading}>Sudoku Solver</Text>
+      <Text style={styles.body}>
+        A straightforward way to enter a Sudoku puzzle, check its clues, and find a solution.
+        The solver uses recursive backtracking and includes controls to edit your puzzle.
+      </Text>
+      <Text style={styles.subheading}>Created by Sunil V</Text>
+      {links.map(({ label, url }) => (
+        <Pressable
+          key={url}
+          accessibilityRole="link"
+          onPress={() => Linking.openURL(url)}
+          style={styles.linkButton}
+        >
+          <Text style={styles.link}>{label}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
 }
 
-// CSS styles that are applied to the components on the page
 const styles = StyleSheet.create({
-    container: {
-        flex: 100,
-        backgroundColor: '#1b262c',
-    },
-    text: {
-        color: 'white',
-        fontSize: 20,
-        margin: 10,
-        textAlign: 'center',
-    },
-    header: {
-        color: 'white',
-        fontSize: 30,
-        margin: 10,
-        textDecorationLine: 'underline',
-    },
-    links: {
-        fontSize: 20,
-        color: 'orange',
-        textDecorationLine: 'underline', 
-        textAlign: 'center', 
-        marginBottom: 10,
-    }
+  container: {
+    flexGrow: 1,
+    alignItems: 'center',
+    backgroundColor: '#1b262c',
+    padding: 24,
+  },
+  heading: {
+    color: '#ffffff',
+    fontSize: 30,
+    fontWeight: '700',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  body: {
+    color: '#e4edf3',
+    fontSize: 18,
+    lineHeight: 27,
+    marginBottom: 28,
+    textAlign: 'center',
+  },
+  subheading: {
+    color: '#ffffff',
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  linkButton: {
+    paddingVertical: 10,
+  },
+  link: {
+    color: '#bbe1fa',
+    fontSize: 18,
+    textDecorationLine: 'underline',
+  },
 });
-
-export default About;

@@ -1,71 +1,55 @@
-import React, { Component } from 'react';
-import { StyleSheet, View, Text } from 'react-native';
-import Unorderedlist from 'react-native-unordered-list';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-// Constant variable that defines the the font size of the text and the size of the bullet points 
-const size = 24;
+const instructions = [
+  'Enter the known numbers in the 9×9 grid. You can also start with an empty grid.',
+  'Select a cell, then tap a number to fill it.',
+  'Use Undo or Redo to move through your recent edits.',
+  'Tap Delete to clear the selected cell, or Clear to reset the whole grid.',
+  'Tap Solve. The app checks the clues and displays a solution when one exists.',
+];
 
-class Instructions extends Component {
-    
-    // Defines the background color of the navigation header
-    static navigationOptions = {
-        headerStyle: { backgroundColor: '#226897' },
-    }; 
-
-    render() {
-
-        // Defines what appears on the screen
-        return(
-            <View style={styles.container}>
-                <Text style={styles.header}>Features</Text>
-                <Unorderedlist color='white' style={{fontSize: size, marginLeft: 30, marginTop: 10}}>
-                    <Text style={styles.text}>
-                        Input any Sudoku (including an empty grid) and click the "Solve" button to see the solution
-                    </Text>
-                </Unorderedlist>
-                <Unorderedlist color='white' style={{fontSize: size, marginLeft: 30, marginTop: 10}}>
-                    <Text style={styles.text}>
-                        Inputting an invalid sudoku will raise a warning
-                    </Text>
-                </Unorderedlist>
-                <Unorderedlist color='white' style={{ fontSize: size, marginLeft: 30, marginTop: 10 }}>
-                    <Text style={styles.text}>
-                        Click the "Undo" and "Redo" buttons to revert changes made on the grid
-                    </Text>
-                </Unorderedlist>
-                <Unorderedlist color='white' style={{ fontSize: size, marginLeft: 30, marginTop: 10 }}>
-                    <Text style={styles.text}>
-                        Click the "Clear" button to erase all inputted numbers
-                    </Text>
-                </Unorderedlist>
-                <Unorderedlist color='white' style={{ fontSize: size, marginLeft: 30, marginTop: 10 }}>
-                    <Text style={styles.text}>
-                        Click the "Delete" button to erase an inputted number in a selected cell
-                    </Text>
-                </Unorderedlist>
-            </View>
-        );
-    }
+export default function Instructions() {
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.heading}>How to solve a puzzle</Text>
+      {instructions.map((instruction) => (
+        <View key={instruction} style={styles.row}>
+          <Text style={styles.bullet}>•</Text>
+          <Text style={styles.body}>{instruction}</Text>
+        </View>
+      ))}
+    </ScrollView>
+  );
 }
 
-// CSS styles that are applied to the components on the page
 const styles = StyleSheet.create({
-    container: {
-        flex: 100,
-        backgroundColor: '#1b262c',
-        paddingTop: 30
-    },
-    text: {
-        color: 'white',
-        fontSize: size,
-        margin: 10,
-    },
-    header: {
-        color: 'white',
-        fontSize: 35,
-        margin: 10,
-        textDecorationLine: 'underline',
-    },
+  container: {
+    flexGrow: 1,
+    backgroundColor: '#1b262c',
+    padding: 20,
+  },
+  heading: {
+    color: '#ffffff',
+    fontSize: 28,
+    fontWeight: '700',
+    marginBottom: 20,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 18,
+  },
+  bullet: {
+    color: '#bbe1fa',
+    fontSize: 24,
+    lineHeight: 30,
+    marginRight: 12,
+  },
+  body: {
+    color: '#ffffff',
+    flex: 1,
+    fontSize: 18,
+    lineHeight: 27,
+  },
 });
-
-export default Instructions;

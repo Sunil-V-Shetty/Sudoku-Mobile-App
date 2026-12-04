@@ -2,59 +2,26 @@ import React, { Component } from 'react';
 import { StyleSheet, View, Text, Dimensions } from 'react-native';
 import Sudoku from '../Sudoku';
 
-// Variables that store the width and height of the user's screen
 const screenWidth = Math.round(Dimensions.get('window').width);
-const screenHeight = Math.round(Dimensions.get('window').height);
-var size;
-if (screenWidth > screenHeight) {
-    size = screenHeight / 10;
-}
-else {
-    size = screenWidth / 10;
-}
-var gridWidth = screenWidth / 10;
+const gridWidth = screenWidth / 10;
 
 
 class Solution extends Component {
 
-    // Defines the navigation bar on the Solution page
-    static navigationOptions = {
-        title: 'Sudoku Solver',
-        headerStyle: { backgroundColor: '#226897' },
-        headerTitleStyle: {
-            fontWeight: 'bold',
-            fontSize: 20,
-            color: 'white',
-        },
-        headerBackTitle: 'Input',
-        headerBackTitleStyle: { color: 'white', fontWeight: 'bold' },
-    };
-
     render() {
-
-        // Creates the matrix of the inputted numbers from InputSolve
-        let matrix = [];
-        for (let i = 0; i < 9; i++) {
-            let matrixRow = [];
-            for (let j = 0; j < 9; j++) {
-                let num = this.props.navigation.state.params["JSON_ListView_Clicked_Item"][i * 9 + j];
-
-                if (num == "") {
-                    matrixRow.push(0);
-                }
-                else {
-                    matrixRow.push(parseInt(num));
-                }
-
-            }
-            matrix.push(matrixRow);
-        }
+        const values = this.props.route.params?.grid;
+        const matrix = Array.from({ length: 9 }, (_, row) =>
+            Array.from({ length: 9 }, (_, column) => {
+                const value = values?.[row * 9 + column];
+                return value === '' || value == null ? 0 : Number.parseInt(value, 10);
+            })
+        );
 
         // Creates a Sudoku object from the matrix
         const inputtedSudoku = new Sudoku(matrix);
 
         // Displays error message if the inputted sudoku is not valid
-        if (!inputtedSudoku.validate()) {
+        if (!Array.isArray(values) || values.length !== 81 || !inputtedSudoku.validate()) {
             var solvedGrid = <Text style={styles.invalid}>Invalid Sudoku. Please input another Sudoku.</Text>;
         }
         else {
@@ -121,7 +88,6 @@ const styles = StyleSheet.create({
     input: {
         width: '10%',
         height: gridWidth,
-        backgroundColor: 'lightgrey',
         padding: '.4%',
         margin: '.4%',
         textAlign: 'center',

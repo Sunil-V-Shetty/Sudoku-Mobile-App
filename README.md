@@ -10,14 +10,14 @@ A React Native and Expo app for entering a Sudoku puzzle, checking whether the s
 
 ## Run locally
 
-This project uses Expo SDK 38 and React Native 0.62. It is an older Expo project; current Expo Go versions may not support it. Use a compatible Expo SDK 38 environment or upgrade the project before expecting it to run with current tooling.
+The app uses Expo SDK 58, React Native 0.88, and React Navigation 7. Use Node.js 22.13 or newer.
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
-Use the Expo CLI prompts to open an iOS or Android simulator, or connect a compatible device. The `ios`, `android`, and `web` scripts are also available.
+Press `a` in the Expo terminal to open the Android app, or use `npm run android` with an Android emulator already running. You can also use `npm run ios` or `npm run web`.
 
 ## How it works
 
@@ -30,15 +30,15 @@ The solver uses recursive backtracking. Undo, redo, clear, and delete controls h
 ## Project structure
 
 ```text
-App.js                  Root drawer navigation
+App.js                  Root drawer and stack navigation
+index.js                Expo application entry point
 Sudoku.js               Sudoku validation and backtracking solver
-components/Header.js    Shared app header
+components/              Shared navigation controls
 pages/
   InputSolve.js         Puzzle input and editing
   Solution.js           Solved puzzle display
   Instructions.js       In-app instructions
   About.js              Creator and project links
-stacks/                 Screen stack navigators
 images/                 README walkthrough screenshots
 assets/                 App icon, splash screen, and web favicon
 ```
@@ -46,8 +46,8 @@ assets/                 App icon, splash screen, and web favicon
 ## Technology
 
 - React Native and JavaScript
-- Expo SDK 38
-- React Navigation 4 drawer and stack navigation
+- Expo SDK 58
+- React Navigation 7 drawer and native stack navigation
 
 ## Creator
 

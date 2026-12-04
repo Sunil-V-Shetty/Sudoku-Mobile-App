@@ -1,41 +1,32 @@
 {
-  "main": "node_modules/expo/AppEntry.js",
+  "name": "sudoku-solver",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
-    "eject": "expo eject"
+    "web": "expo start --web"
   },
   "dependencies": {
-    "@react-native-community/masked-view": "^0.1.10",
-    "@react-navigation/drawer": "^5.8.5",
-    "bootstrap": "^4.5.0",
-    "expo": "~38.0.8",
-    "expo-screen-orientation": "~1.1.1",
-    "expo-status-bar": "^1.0.2",
-    "lodash": "^4.17.21",
-    "logkitty": "^0.7.1",
-    "react": "~16.11.0",
-    "react-bootstrap": "^1.1.0",
-    "react-dom": "~16.11.0",
-    "react-native": "https://github.com/expo/react-native/archive/sdk-38.0.1.tar.gz",
-    "react-native-elements": "^2.0.4",
-    "react-native-gesture-handler": "^1.6.1",
-    "react-native-reanimated": "^1.9.0",
-    "react-native-safe-area-context": "^3.0.7",
-    "react-native-screens": "^2.9.0",
-    "react-native-unordered-list": "^1.0.4",
-    "react-native-vector-icons": "^7.0.0",
-    "react-native-web": "~0.11.7",
-    "react-navigation": "^4.4.0",
-    "react-navigation-drawer": "^2.5.0",
-    "react-navigation-native": "0.0.0",
-    "react-navigation-stack": "^2.8.2"
+    "@expo/vector-icons": "^15.0.2",
+    "@react-navigation/drawer": "^7.14.5",
+    "@react-navigation/native": "^7.5.2",
+    "@react-navigation/native-stack": "^7.21.1",
+    "expo": "~58.1.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "^0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-web": "^0.21.4",
+    "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.8.6",
-    "babel-preset-expo": "~8.1.0"
-  },
-  "private": true
+    "@babel/core": "^7.25.2",
+    "babel-preset-expo": "~58.0.0"
+  }
 }
