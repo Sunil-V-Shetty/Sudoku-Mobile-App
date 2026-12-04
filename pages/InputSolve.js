@@ -21,13 +21,7 @@ class InputSolve extends Component {
         // Sets the initially focused item to null because the user has not selected a cell yet
         this.focusedItem = null;
 
-        // Sets the history of moves to blank before the user writes in any cell
-        this.history = [''];
-
-        // Sets the index of where to look in the history
-        this.historyIndex = 1;
-
-        // Sets the history of redo moves to initially blank
+        this.history = [];
         this.redoArray = [];
     }
 
@@ -81,10 +75,14 @@ class InputSolve extends Component {
 
         // Changes the state of the focused item if a sell is selected and updates the history array
         if (this.focusedItem != null) {
+            this.recordEdit();
             this.setState({ [`${this.focusedItem}`]: numberToEnter });
-            this.history[this.historyIndex] = [this.focusedItem, numberToEnter];
-            this.historyIndex++;
         }
+    }
+
+    recordEdit = () => {
+        this.history.push({ ...this.state });
+        this.redoArray = [];
     }
 
     /**
@@ -92,26 +90,9 @@ class InputSolve extends Component {
     */
     handleUndo = () => {
 
-        // If the history array is not empty
-        if (this.historyIndex > 0) {
-
-            // Gets the last move in the history array
-            this.historyIndex--;
-            var lastChange = this.history[this.historyIndex];
-            var id = lastChange[0];
-
-            // Pushes the move onto the "redoArray"
-            this.redoArray.push(lastChange);
-
-            // Searches through the history array backwards to find the last move in a certain cell
-            for (let i = this.historyIndex; i >= 0; i--) {
-                if (this.history[i][0] == id) {
-                    this.setState({ [`${id}`]: this.history[i][1] });
-                }
-                else {
-                    this.setState({ [`${id}`]: '' });
-                }
-            }
+        if (this.history.length > 0) {
+            this.redoArray.push({ ...this.state });
+            this.setState(this.history.pop());
         }
     }
 
@@ -124,13 +105,8 @@ class InputSolve extends Component {
         if (this.redoArray.length > 0) {
 
             // Gets the last move in the redo array
-            var lastUndo = this.redoArray[this.redoArray.length - 1];
-            this.setState({ [`${lastUndo[0]}`]: lastUndo[1] });
-            this.redoArray.pop();
-
-            // Adds the move onto the history array
-            this.history[this.historyIndex] = [lastUndo[0], lastUndo[1]];
-            this.historyIndex++;
+            this.history.push({ ...this.state });
+            this.setState(this.redoArray.pop());
         }
     }
 
@@ -140,6 +116,7 @@ class InputSolve extends Component {
     handleChange = (propertyName, event) => {
         const gridItem = propertyName;
         const value = event.nativeEvent.text;
+        if (this.state[gridItem] !== value) this.recordEdit();
         this.setState({ [`${gridItem}`]: value });
     }
 
@@ -147,6 +124,8 @@ class InputSolve extends Component {
     * Handles "Clear" button functionality
     */
     handleClear = () => {
+
+        this.recordEdit();
 
         // Loops through all 81 cells and clears all of them
         for (var i = 0; i < 81; i++) {
@@ -158,9 +137,6 @@ class InputSolve extends Component {
             });
         }
 
-        // Resets the history and history index
-        this.history = [''];
-        this.historyIndex = 1;
     }
 
     /**
@@ -170,6 +146,7 @@ class InputSolve extends Component {
 
         // If the user is focused onto a certain cell
         if (this.focusedItem != null) {
+            this.recordEdit();
 
             // Sets the state of the cell to be blank
             this.setState({ [`${this.focusedItem}`]: '' });

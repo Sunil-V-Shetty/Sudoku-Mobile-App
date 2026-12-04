@@ -60,7 +60,10 @@ class Solution extends Component {
         else {
 
             // Uses the solve method of the sudoku class to construct the solved Sudoku
-            inputtedSudoku.solve();
+            const hasSolution = inputtedSudoku.solve();
+            if (!hasSolution) {
+                var solvedGrid = <Text style={styles.invalid}>This Sudoku has no solution. Please change the clues and try again.</Text>;
+            } else {
             var solvedSudoku = inputtedSudoku.returnArray();
 
             var solvedGrid = []
@@ -85,6 +88,7 @@ class Solution extends Component {
                         </Text>
                     );
                 }
+            }
             }
         }
 

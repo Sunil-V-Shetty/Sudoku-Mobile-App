@@ -112,8 +112,11 @@ class Sudoku {
     validate() {
 
         // Loops through all 81 positions in "grid" using a nested for loop
-        for (x = 0; x < 9; x++) {
-            for (y = 0; y < 9; y++) {
+        if (!Array.isArray(this.grid) || this.grid.length !== 9 || this.grid.some(row => !Array.isArray(row) || row.length !== 9)) {
+            return false;
+        }
+        for (let x = 0; x < 9; x++) {
+            for (let y = 0; y < 9; y++) {
 
                 // Creates arrays that contain all numbers in a given row, column, and box
                 var lists = this.createRCBLists(x, y);
@@ -130,17 +133,18 @@ class Sudoku {
                 var countB = 0;
 
                 // Loops through lists "listR", "listC", and "listB"; counts how many times num appears in each list
-                for (i = 0; i < listR.length; i++) {
+                if (num !== 0 && (!Number.isInteger(num) || num < 1 || num > 9)) return false;
+                for (let i = 0; i < listR.length; i++) {
                     if (num == listR[i] && listR[i] != 0) {
                         countR += 1;
                     }
                 }
-                for (i = 0; i < listC.length; i++) {
+                for (let i = 0; i < listC.length; i++) {
                     if (num == listC[i] && listC[i] != 0) {
                         countC += 1;
                     }
                 }
-                for (i = 0; i < listB.length; i++) {
+                for (let i = 0; i < listB.length; i++) {
                     if (num == listB[i] && listB[i] != 0) {
                         countB += 1;
                     }
